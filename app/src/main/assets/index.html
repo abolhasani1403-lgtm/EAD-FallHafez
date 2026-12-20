@@ -1180,7 +1180,7 @@
             </p>
             <div class="about-credit">
               <span class="about-author">ساخته‌شده توسط احسان ابوالحسنی</span>
-              <span class="about-version" id="app-version-badge">نسخه V1.7</span>
+              <span class="about-version" id="app-version-badge">نسخه V1.8</span>
             </div>
             <button id="btn-close-about" class="modal-close" type="button">بسیار عالی</button>
           </div>
@@ -1211,6 +1211,7 @@
     </section>
   </main>
 
+  <script src="ghazals_data.js"></script>
   <script>
     const GHAZALS = [
       {
@@ -1511,12 +1512,12 @@
       el("poem-scroll").scrollTop = 0;
     }
 
-    let ALL_GHAZALS = GHAZALS.slice();
+    let ALL_GHAZALS = (Array.isArray(window.OFFLINE_GHAZALS) && window.OFFLINE_GHAZALS.length > 0) ? window.OFFLINE_GHAZALS.slice() : GHAZALS.slice();
     function loadGhazalsFromAsset() {
       fetch("ghazals.json")
         .then((r) => r.json())
         .then((data) => {
-          if (Array.isArray(data) && data.length > 0) {
+          if (Array.isArray(data) && data.length > ALL_GHAZALS.length) {
             ALL_GHAZALS = data;
             randomBag = [];
             if (el("view-list").classList.contains("active")) renderList();
@@ -1742,7 +1743,7 @@
       if (e.target === el("about-modal")) el("about-modal").classList.remove("open");
     });
 
-    const APP_VERSION = "V1.7";
+    const APP_VERSION = "V1.8";
 
     // Init
     if (el("app-version-badge")) {
