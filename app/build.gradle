@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+def releaseKeystorePath = System.getenv("KEYSTORE_PATH") ?: ""
+def releaseStorePass = System.getenv("KEYSTORE_PASSWORD") ?: ""
+def releaseKeyAlias = System.getenv("KEY_ALIAS") ?: ""
+def releaseKeyPass = System.getenv("KEY_PASSWORD") ?: ""
+def hasReleaseSigning = releaseKeystorePath && file(releaseKeystorePath).exists() && releaseStorePass && releaseKeyAlias && releaseKeyPass
+
 android {
     namespace 'ir.ehsan.falhafez'
     compileSdk 35
@@ -10,13 +16,29 @@ android {
         applicationId "ir.ehsan.falhafez"
         minSdk 23
         targetSdk 35
-        versionCode 18
-        versionName "V1.8"
+        versionCode 19
+        versionName "V1.9"
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseKeystorePath)
+                storePassword releaseStorePass
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPass
+            }
+        }
     }
 
     buildTypes {
         release {
+            debuggable false
             minifyEnabled false
+            shrinkResources false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
         debug {
             debuggable true
