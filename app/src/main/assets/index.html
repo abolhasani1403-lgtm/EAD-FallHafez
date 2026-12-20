@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>فال حافظ — پیش‌نمایش برنامه اندروید</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --lapis-deep: #091529;
+      --lapis: #102447;
+      --lapis-mid: #173463;
+      --turquoise: #1d8a81;
+      --turquoise-soft: #e6f3f1;
+      --gold: #d4af37;
+      --gold-bright: #f2d57e;
+      --gold-dark: #9c7a1d;
+      --parchment: #fbf5e6;
+      --parchment-2: #f3e8cf;
+      --ink: #241d15;
+      --ink-soft: #5c4f3d;
+      --crimson: #8f2a2b;
+      --font-ui: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      --font-poem: 'Amiri', 'Vazirmatn', Georgia, serif;
+      --poem-size: 1.18rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-ui);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(212, 175, 55, 0.14), transparent 38%),
+        radial-gradient(circle at 80% 85%, rgba(29, 138, 129, 0.16), transparent 40%),
+        linear-gradient(160deg, #07101f 0%, #0d1d38 50%, #07111e 100%);
+      color: var(--parchment);
+      overflow-x: hidden;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px 28px;
+      gap: 14px;
+    }
+
+    .preview-caption {
+      text-align: center;
+      font-size: 0.82rem;
+      color: rgba(242, 213, 126, 0.82);
+      letter-spacing: 0.01em;
+      max-width: 400px;
+    }
+
+    /* Android Phone Frame */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 392px;
+      height: 790px;
+      max-height: calc(100vh - 76px);
+      min-height: 580px;
+      border-radius: 38px;
+      padding: 10px;
+      background: linear-gradient(145deg, #2b3545 0%, #101622 45%, #232d3b 100%);
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(242, 213, 126, 0.22),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-screen {
+      position: relative;
+      flex: 1;
+      border-radius: 29px;
+      overflow: hidden;
+      background: var(--lapis-deep);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle Status Bar */
+    .status-bar {
+      position: relative;
+      z-index: 20;
+      height: 30px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: rgba(251, 245, 230, 0.88);
+      background: linear-gradient(to bottom, rgba(9, 21, 41, 0.72), transparent);
+      flex-shrink: 0;
+    }
+
+    .status-notch {
+      position: absolute;
+      left: 50%;
+      top: 7px;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 16px;
+      border-radius: 12px;
+      background: #060d18;
+      opacity: 0.9;
+    }
+
+    /* Views */
+    .view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px) scale(0.985);
+      transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    .view.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      z-index: 5;
+    }
+
+    /* ================= HOME VIEW ================= */
+    .home-view {
+      background: var(--lapis-deep);
+    }
+
+    .home-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.94;
+      filter: saturate(1.06) brightness(0.86);
+      transform: scale(1.01);
+    }
+
+    .home-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(9, 21, 41, 0.24) 0%, rgba(9, 21, 41, 0.62) 62%, rgba(9, 21, 41, 0.92) 100%),
+        linear-gradient(to bottom, rgba(9, 21, 41, 0.72) 0%, rgba(9, 21, 41, 0.14) 36%, rgba(9, 21, 41, 0.26) 66%, rgba(9, 21, 41, 0.9) 100%);
+    }
+
+    .home-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 46px 22px 24px;
+      text-align: center;
+    }
+
+    .brand-header {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-kicker {
+      font-size: 0.74rem;
+      color: var(--gold-bright);
+      background: rgba(9, 21, 41, 0.58);
+      border: 1px solid rgba(242, 213, 126, 0.42);
+      padding: 4px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+
+    .brand-title {
+      font-family: var(--font-poem);
+      font-size: 2.55rem;
+      font-weight: 700;
+      line-height: 1.2;
+      background: linear-gradient(180deg, #fff6d1 0%, #f2d57e 52%, #c99728 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+      filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.65));
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: rgba(251, 245, 230, 0.88);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      max-width: 280px;
+      line-height: 1.6;
+    }
+
+    /* Center Medallion Action */
+    .niyat-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin: auto 0;
+    }
+
+    .fal-btn {
+      position: relative;
+      width: 158px;
+      height: 158px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-bright);
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255, 245, 200, 0.25), transparent 55%),
+        radial-gradient(circle at 50% 50%, #193b70 0%, #0d2144 72%, #08152d 100%);
+      color: var(--gold-bright);
+      font-family: var(--font-poem);
+      font-size: 1.65rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow:
+        0 0 0 7px rgba(212, 175, 55, 0.16),
+        0 0 38px rgba(242, 213, 126, 0.34),
+        0 18px 34px rgba(0, 0, 0, 0.55),
+        inset 0 0 22px rgba(242, 213, 126, 0.18);
+      transition: transform 0.24s ease, box-shadow 0.24s ease;
+      animation: shamsehPulse 3.4s ease-in-out infinite;
+    }
+
+    .fal-btn::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      border: 1px dashed rgba(242, 213, 126, 0.55);
+      pointer-events: none;
+    }
+
+    .fal-btn:hover {
+      transform: scale(1.05);
+      box-shadow:
+        0 0 0 9px rgba(212, 175, 55, 0.24),
+        0 0 46px rgba(242, 213, 126, 0.5),
+        0 20px 38px rgba(0, 0, 0, 0.65);
+    }
+
+    .fal-btn:active {
+      transform: scale(0.96);
+    }
+
+    .fal-btn-sub {
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: rgba(251, 245, 230, 0.85);
+    }
+
+    @keyframes shamsehPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 6px rgba(212, 175, 55, 0.14),
+          0 0 30px rgba(242, 213, 126, 0.28),
+          0 16px 32px rgba(0, 0, 0, 0.55),
+          inset 0 0 20px rgba(242, 213, 126, 0.16);
+      }
+      50% {
+        box-shadow:
+          0 0 0 11px rgba(212, 175, 55, 0.22),
+          0 0 46px rgba(242, 213, 126, 0.48),
+          0 18px 36px rgba(0, 0, 0, 0.62),
+          inset 0 0 26px rgba(242, 213, 126, 0.24);
+      }
+    }
+
+    .niyat-card {
+      width: 100%;
+      background: rgba(9, 21, 41, 0.68);
+      border: 1px solid rgba(242, 213, 126, 0.34);
+      border-radius: 18px;
+      padding: 12px 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .niyat-card p {
+      font-size: 0.8rem;
+      line-height: 1.75;
+      color: rgba(251, 245, 230, 0.92);
+    }
+
+    /* Bottom Dock */
+    .home-bottom {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-dock {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(8, 18, 36, 0.78);
+      border: 1px solid rgba(242, 213, 126, 0.3);
+      padding: 6px;
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+    }
+
+    .dock-btn {
+      border: none;
+      background: transparent;
+      color: rgba(251, 245, 230, 0.88);
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 8px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .dock-btn:hover {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-bright);
+    }
+
+    .dock-icon {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    /* ================= TOP APP BAR (Inner Views) ================= */
+    .app-bar {
+      position: relative;
+      z-index: 10;
+      padding: 36px 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, #0b1b35 0%, #102447 100%);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.32);
+      flex-shrink: 0;
+    }
+
+    .app-bar-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      border: 1px solid rgba(242, 213, 126, 0.3);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--parchment);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold-bright);
+    }
+
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ================= POEM RESULT VIEW ================= */
+    .poem-view {
+      background:
+        radial-gradient(circle at top right, rgba(29, 138, 129, 0.09), transparent 40%),
+        linear-gradient(180deg, #efe2c2 0%, #f8f0dc 100%);
+      color: var(--ink);
+    }
+
+    .poem-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .manuscript-card {
+      position: relative;
+      background: linear-gradient(180deg, #fffcf2 0%, #faf1dc 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 18px 16px 20px;
+      box-shadow:
+        0 8px 24px rgba(36, 29, 21, 0.09),
+        inset 0 0 0 4px #fffaf0,
+        inset 0 0 0 5px rgba(212, 175, 55, 0.42);
+      animation: pageReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pageReveal {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ornament-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--gold-dark);
+      margin-bottom: 10px;
+    }
+
+    .ornament-line {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, rgba(156, 122, 29, 0.65), transparent);
+    }
+
+    .ghazal-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--lapis);
+      background: linear-gradient(180deg, #f9e8af 0%, #e8c664 100%);
+      border: 1px solid #b58d24;
+      padding: 3px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .ghazal-matla {
+      text-align: center;
+      font-family: var(--font-poem);
+      font-size: 0.94rem;
+      color: var(--crimson);
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .couplets {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .couplet {
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(156, 122, 29, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .couplet:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .hemistich {
+      font-family: var(--font-poem);
+      font-size: var(--poem-size);
+      line-height: 1.9;
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    .hemistich.first {
+      text-align: right;
+      padding-left: 8px;
+    }
+
+    .hemistich.second {
+      text-align: left;
+      padding-right: 8px;
+      color: #34281b;
+    }
+
+    .interpretation-box {
+      background: linear-gradient(180deg, #edf7f5 0%, #e2f1ee 100%);
+      border: 1px solid rgba(29, 138, 129, 0.36);
+      border-right: 4px solid var(--turquoise);
+      border-radius: 16px;
+      padding: 14px 15px;
+      box-shadow: 0 4px 14px rgba(16, 36, 71, 0.06);
+    }
+
+    .interpretation-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #0e5a54;
+      margin-bottom: 6px;
+    }
+
+    .interpretation-text {
+      font-size: 0.85rem;
+      line-height: 1.85;
+      color: #1f3634;
+    }
+
+    .poem-actions {
+      padding: 10px 14px 16px;
+      background: rgba(251, 245, 230, 0.96);
+      border-top: 1px solid rgba(156, 122, 29, 0.25);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: 1px solid rgba(16, 36, 71, 0.2);
+      background: #fffdf7;
+      color: var(--lapis);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 10px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: #f5ecd6;
+      border-color: var(--gold-dark);
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, #102447 0%, #193b70 100%);
+      color: var(--gold-bright);
+      border-color: var(--gold);
+    }
+
+    .action-btn.primary:hover {
+      background: linear-gradient(135deg, #16305c 0%, #204a8a 100%);
+    }
+
+    .action-btn.bookmarked {
+      background: #fcf1cf;
+      border-color: var(--gold-dark);
+      color: #6f5106;
+    }
+
+    /* ================= LIST & BOOKMARKS VIEW ================= */
+    .list-view {
+      background: linear-gradient(180deg, #0d1d38 0%, #091529 100%);
+      color: var(--parchment);
+    }
+
+    .search-wrap {
+      padding: 12px 14px 8px;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      border: 1px solid rgba(242, 213, 126, 0.34);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--parchment);
+      font-family: var(--font-ui);
+      font-size: 0.84rem;
+      padding: 10px 14px;
+      border-radius: 14px;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: rgba(251, 245, 230, 0.55);
+    }
+
+    .search-input:focus {
+      border-color: var(--gold-bright);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .list-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ghazal-item {
+      width: 100%;
+      text-align: right;
+      border: 1px solid rgba(242, 213, 126, 0.24);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .ghazal-item:hover {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: rgba(242, 213, 126, 0.6);
+      transform: translateX(-2px);
+    }
+
+    .item-num {
+      min-width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.18);
+      border: 1px solid rgba(242, 213, 126, 0.45);
+      color: var(--gold-bright);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-matla {
+      font-family: var(--font-poem);
+      font-size: 0.98rem;
+      color: var(--parchment);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-meta {
+      font-size: 0.72rem;
+      color: rgba(251, 245, 230, 0.62);
+      margin-top: 2px;
+    }
+
+    .ghazal-item-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .ghazal-item-row .ghazal-item {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .remove-bookmark-btn {
+      border: 1px solid rgba(235, 110, 110, 0.4);
+      background: rgba(143, 42, 43, 0.28);
+      color: #ffd5d5;
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .remove-bookmark-btn:hover {
+      background: rgba(185, 58, 59, 0.55);
+      border-color: #ff9c9c;
+    }
+
+    .interpretation-meta {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(29, 138, 129, 0.3);
+      font-size: 0.76rem;
+      line-height: 1.7;
+      color: #214e4a;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: rgba(251, 245, 230, 0.7);
+      font-size: 0.86rem;
+      line-height: 1.8;
+    }
+
+    /* ================= ABOUT MODAL ================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 13, 25, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      background: linear-gradient(180deg, #fffcf2 0%, #f5ead1 100%);
+      color: var(--ink);
+      border: 1.5px solid var(--gold);
+      border-radius: 22px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .modal-card h3 {
+      font-family: var(--font-poem);
+      font-size: 1.45rem;
+      color: var(--lapis);
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      font-size: 0.82rem;
+      line-height: 1.8;
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+    }
+
+    .about-credit {
+      margin: 12px 0 16px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(16, 36, 71, 0.06);
+      border: 1px dashed rgba(156, 122, 29, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .about-author {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--lapis);
+    }
+
+    .about-version {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #0e5a54;
+      background: rgba(29, 138, 129, 0.12);
+      padding: 2px 12px;
+      border-radius: 999px;
+      direction: ltr;
+    }
+
+    .modal-close {
+      border: none;
+      background: linear-gradient(135deg, #102447, #1c4178);
+      color: var(--gold-bright);
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 26px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* ================= Niyat Ritual Overlay ================= */
+    .ritual-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(16, 36, 71, 0.94), rgba(7, 16, 32, 0.98));
+      z-index: 35;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .ritual-overlay.open {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .ritual-ring {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 2px solid rgba(242, 213, 126, 0.25);
+      border-top-color: var(--gold-bright);
+      border-right-color: var(--turquoise);
+      animation: spin 1.1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .ritual-text {
+      font-family: var(--font-poem);
+      font-size: 1.35rem;
+      color: var(--gold-bright);
+    }
+
+    .ritual-sub {
+      font-size: 0.8rem;
+      color: rgba(251, 245, 230, 0.8);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(9, 21, 41, 0.94);
+      color: var(--gold-bright);
+      border: 1px solid rgba(242, 213, 126, 0.45);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 440px) {
+      .stage {
+        padding: 0;
+        gap: 0;
+      }
+      .preview-caption {
+        display: none;
+      }
+      .phone-frame {
+        max-width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .phone-screen {
+        border-radius: 0;
+      }
+    }
+  
+    /* Android full-screen override */
+    .stage { padding: 0 !important; gap: 0 !important; display: block !important; min-height: 100vh !important; }
+    .preview-caption { display: none !important; }
+    .phone-frame {
+      max-width: 100% !important;
+      width: 100% !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      min-height: 100vh !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .phone-screen { border-radius: 0 !important; }
+    .status-bar { display: none !important; }
+    .app-bar { padding-top: 14px !important; }
+    .home-content { padding-top: 30px !important; }
+
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <p class="preview-caption">پیش‌نمایش تعاملی طراحی برنامه اندروید «فال حافظ» — با ۱۲ غزل نمونه برای تست ظاهر و گردش صفحات</p>
+
+    <section class="phone-frame" aria-label="پیش‌نمایش موبایل برنامه فال حافظ">
+      <div class="phone-screen">
+        <!-- Android Status Bar -->
+        <div class="status-bar">
+          <span>۰۸:۱۱</span>
+          <span class="status-notch" aria-hidden="true"></span>
+          <span>LTE · ۹۲٪</span>
+        </div>
+
+        <!-- ========== VIEW 1: HOME ========== -->
+        <div id="view-home" class="view home-view active">
+          <img class="home-bg" src="tazhib_bg.jpg" alt="پس‌زمینه تذهیب ایرانی دیوان حافظ">
+          <div class="home-overlay"></div>
+
+          <div class="home-content">
+            <header class="brand-header">
+              <span class="brand-kicker">لسان‌الغیب · نسخه اندروید</span>
+              <h1 class="brand-title">فال حافظ</h1>
+              <p class="brand-subtitle">با نیتی پاک و دلی آرام، پیامی از دیوان خواجه شمس‌الدین محمد حافظ شیرازی بگیرید</p>
+            </header>
+
+            <div class="niyat-zone">
+              <button id="btn-take-fal" class="fal-btn" type="button">
+                <span>گرفتن فال</span>
+                <span class="fal-btn-sub">لمس کنید</span>
+              </button>
+            </div>
+
+            <div class="home-bottom">
+              <div class="niyat-card">
+                <p>ای حافظ شیرازی، تو محرم هر رازی؛ تو را به خدا و به شاخ نباتت قسم، هر چه صلاح و مصلحت می‌بینی بر من آشکار ساز.</p>
+              </div>
+              <nav class="nav-dock" aria-label="ناوبری برنامه">
+                <button id="btn-open-list" class="dock-btn" type="button">
+                  <span class="dock-icon">📜</span>
+                  <span>فهرست غزل‌ها</span>
+                </button>
+                <button id="btn-open-bookmarks" class="dock-btn" type="button">
+                  <span class="dock-icon">🔖</span>
+                  <span id="bookmark-count-label">نشان‌شده‌ها (۰)</span>
+                </button>
+                <button id="btn-open-about" class="dock-btn" type="button">
+                  <span class="dock-icon">✦</span>
+                  <span>درباره</span>
+                </button>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== VIEW 2: POEM RESULT ========== -->
+        <div id="view-poem" class="view poem-view">
+          <header class="app-bar">
+            <button id="btn-poem-back" class="icon-btn" type="button" title="بازگشت">← بازگشت</button>
+            <span class="app-bar-title" id="poem-topbar-title">فال شما</span>
+            <div class="font-controls">
+              <button id="btn-font-dec" class="icon-btn" type="button" title="کوچک‌تر">آ−</button>
+              <button id="btn-font-inc" class="icon-btn" type="button" title="بزرگ‌تر">آ+</button>
+            </div>
+          </header>
+
+          <div class="poem-scroll" id="poem-scroll">
+            <article class="manuscript-card">
+              <div class="ornament-row">
+                <span class="ornament-line"></span>
+                <span class="ghazal-badge" id="poem-number">✦ دیوان حافظ ✦</span>
+                <span class="ornament-line"></span>
+              </div>
+              <div id="poem-matla-title" class="ghazal-matla"></div>
+              <div id="poem-couplets" class="couplets"></div>
+            </article>
+
+            <section class="interpretation-box" aria-label="جواب فال و تفسیر غزل">
+              <h2 class="interpretation-title">
+                <span>✦</span>
+                <span>جواب و تعبیر فال</span>
+              </h2>
+              <p id="poem-interpretation" class="interpretation-text"></p>
+              <div class="interpretation-meta">
+                <strong style="color:#0e5a54; display:block; margin-bottom:4px;">توضیحات و تفسیر کوتاه غزل</strong>
+                <p id="poem-commentary-text" style="margin-bottom:6px; color:#1f3634; font-size:0.8rem; line-height:1.8;"></p>
+                <p id="poem-commentary-meta" style="color:#2d5c58; font-size:0.74rem;"></p>
+              </div>
+            </section>
+          </div>
+
+          <footer class="poem-actions">
+            <button id="btn-new-fal" class="action-btn primary" type="button">↻ فال دوباره</button>
+            <button id="btn-toggle-bookmark" class="action-btn" type="button">☆ نشان کردن</button>
+            <button id="btn-copy-poem" class="action-btn" type="button">⧉ کپی غزل</button>
+          </footer>
+        </div>
+
+        <!-- ========== VIEW 3: GHAZAL LIST & BOOKMARKS ========== -->
+        <div id="view-list" class="view list-view">
+          <header class="app-bar">
+            <button id="btn-list-back" class="icon-btn" type="button">← خانه</button>
+            <span class="app-bar-title" id="list-title">فهرست غزل‌ها</span>
+            <span style="min-width: 58px; text-align: left; font-size: 0.72rem; color: rgba(242,213,126,0.78);" id="list-count">۱۲ غزل</span>
+          </header>
+
+          <div class="search-wrap" id="search-wrap">
+            <input id="search-input" class="search-input" type="search" placeholder="جستجو بر اساس شماره یا مصرع غزل...">
+          </div>
+
+          <div id="ghazal-list" class="list-scroll"></div>
+        </div>
+
+        <!-- ========== NIYAT LOADING OVERLAY ========== -->
+        <div id="ritual-overlay" class="ritual-overlay" role="status" aria-live="polite">
+          <div class="ritual-ring"></div>
+          <p class="ritual-text">در حال گشودن دیوان حافظ...</p>
+          <p class="ritual-sub">لطفاً لحظه‌ای با نیت خود همراه باشید</p>
+        </div>
+
+        <!-- ========== ABOUT MODAL ========== -->
+        <div id="about-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-title">
+          <div class="modal-card">
+            <h3 id="about-title">درباره برنامه فال حافظ</h3>
+            <p style="margin-bottom: 10px;">
+              امیدواریم این فال، حتی برای چند لحظه کوتاه، حال و هوای دلتان را تازه کند، لبخندی آرام بر لبانتان بنشاند و یادآوری شیرینی باشد از اینکه در پسِ هر تردید و سختی، روزنه امید، روشنی و زیبایی دوباره سر برمی‌آورد.
+            </p>
+            <p style="margin-bottom: 10px;">
+              گاهی فقط یک بیت از حافظ کافی است تا نفس عمیقی بکشیم، سبک‌تر شویم و با دلی روشن‌تر به زندگی لبخند بزنیم؛ اگر این برنامه توانست لحظه‌ای آرامش و شادی به روزتان هدیه دهد، ما به آرزوی خود رسیده‌ایم.
+            </p>
+            <div class="about-credit">
+              <span class="about-author">ساخته‌شده توسط احسان ابوالحسنی</span>
+              <span class="about-version" id="app-version-badge">نسخه V1.3</span>
+            </div>
+            <button id="btn-close-about" class="modal-close" type="button">بسیار عالی</button>
+          </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GHAZALS = [
+      {
+        id: 1,
+        tafsir: "مطلع دیوان حافظ با تضمین عربی آغاز می‌شود و سفر عشق را از سادگیِ آغاز تا دشواریِ راه و لزوم پیروی از راهنمای آگاه (پیر مغان) ترسیم می‌کند؛ در مقطع نیز حضور قلب را شرط رهایی از دلبستگی‌های دنیوی می‌داند.",
+        source: "برگرفته از شرح کلی حافظ‌نامه (بهاءالدین خرمشاهی) و شرح غزل‌های حافظ (حسینعلی هروی)",
+        num: "۱",
+        title: "الا یا ایها الساقی ادر کاساً و ناولها",
+        couplets: [
+          ["الا یا أیُّها السّاقی أَدِرْ کأساً و ناوِلْها", "که عشق آسان نمود اول ولی افتاد مشکل‌ها"],
+          ["به بوی نافه‌ای کآخر صبا زان طره بگشاید", "ز تاب جعد مشکینش چه خون افتاد در دل‌ها"],
+          ["مرا در منزل جانان چه امن عیش چون هر دم", "جرس فریاد می‌دارد که بربندید محمل‌ها"],
+          ["به می سجاده رنگین کن گرت پیر مغان گوید", "که سالک بی‌خبر نبود ز راه و رسم منزل‌ها"],
+          ["شب تاریک و بیم موج و گردابی چنین هایل", "کجا دانند حال ما سبکباران ساحل‌ها"],
+          ["همه کارم ز خودکامی به بدنامی کشید آخر", "نهان کی ماند آن رازی کز او سازند محفل‌ها"],
+          ["حضوری گر همی‌خواهی از او غایب مشو حافظ", "متی ما تلق من تهوی دع الدنیا و اهملها"]
+        ],
+        interpretation: "در آستانه تصمیمی مهم قرار دارید که آغازش ساده به نظر می‌رسید اما پیچیدگی‌هایی پیدا کرده است. نگران نباشید؛ با آرامش، استقامت و دوری از شتاب‌زدگی از این گذرگاه عبور خواهید کرد. حضور قلب و صداقت با خودتان، راهگشای اصلی شما در این مسیر است."
+      },
+      {
+        id: 3,
+        tafsir: "این غزل با ستایش زیبایی و بخشندگی در بیت آغازین، در ادامه به استغنای معشوق از آرایش‌های ظاهری و بی‌نیازی از حساب‌گری‌های عقلی در برابر راز هستی می‌پردازد و زیبایی شیراز (رکن‌آباد و مصلا) را یادآور می‌شود.",
+        source: "برگرفته از مضمون‌شناسی حافظ‌نامه (بهاءالدین خرمشاهی) و شرح غزل‌های حافظ (حسینعلی هروی)",
+        num: "۳",
+        title: "اگر آن ترک شیرازی به دست آرد دل ما را",
+        couplets: [
+          ["اگر آن ترک شیرازی به دست آرد دل ما را", "به خال هندویش بخشم سمرقند و بخارا را"],
+          ["بده ساقی می باقی که در جنت نخواهی یافت", "کنار آب رکن‌آباد و گلگشت مصلا را"],
+          ["فغان کاین لولیان شوخ شیرین‌کار شهرآشوب", "چنان بردند صبر از دل که ترکان خوان یغما را"],
+          ["ز عشق ناتمام ما جمال یار مستغنی است", "به آب و رنگ و خال و خط چه حاجت روی زیبا را"],
+          ["حدیث از مطرب و می گو و راز دهر کمتر جو", "که کس نگشود و نگشاید به حکمت این معما را"],
+          ["غزل گفتی و در سفتی بیا و خوش بخوان حافظ", "که بر نظم تو افشاند فلک عقد ثریا را"]
+        ],
+        interpretation: "فال شما سرشار از گشاده‌رویی، بخشش و زیبایی است. اگر در فکر رابطه‌ای عاطفی یا شروعی تازه هستید، از درِ مهربانی و بی‌چشمداشتی وارد شوید. به جای درگیر شدن در حساب‌گری‌های بی‌ثمر، قدر لحظه اکنون و داشته‌های ارزشمندتان را بدانید."
+      },
+      {
+        id: 8,
+        tafsir: "مضمون اصلی این غزل رهایی از تظاهر و اندوه روزگار است؛ «دلق ازرق‌فام» نماد ظاهرپرستی است که حافظ رندانه از آن می‌گذرد تا به آرامش و بی‌تعلقی راستین برسد.",
+        source: "برگرفته از شرح غزل‌های حافظ (حسینعلی هروی) درباره بی‌اعتباری تعلقات ظاهری",
+        num: "۸",
+        title: "ساقیا برخیز و درده جام را",
+        couplets: [
+          ["ساقیا برخیز و درده جام را", "خاک بر سر کن غم ایام را"],
+          ["ساغر می بر کفم نه تا ز بر", "برکشم این دلق ازرق‌فام را"],
+          ["گر چه بدنامیست نزد عاقلان", "ما نمی‌خواهیم ننگ و نام را"],
+          ["باده درده چند از این باد غرور", "خاک بر سر نفس نافرجام را"],
+          ["دود آه سینه نالان من", "سوخت این افسردگان خام را"],
+          ["محرم راز دل شیدای خود", "کس نمی‌بینم ز خاص و عام را"],
+          ["بگذر از نام و نشان و در گذر", "بر کنار جوی می‌زن گام را"]
+        ],
+        interpretation: "زمان آن رسیده که اندوه و نگرانی‌های گذشته را کنار بگذارید و نفسی تازه بکشید. خودتان را اسیر قضاوت دیگران و غرور بی‌جا نکنید. شادی و سبکبالی واقعی زمانی به سراغتان می‌آید که دل از تعلق‌های اضافی برهانید و با گام‌های مصمم به پیش بروید."
+      },
+      {
+        id: 42,
+        tafsir: "یکی از عمیق‌ترین غزل‌های عرفانی حافظ با اشاره به آیه امانت الهی و خلقت آدم است. او اختلاف‌های مذهبی و فکری را ناشی از نادیدن حقیقت می‌داند و سرانجام از صلح و آشتی معنوی سخن می‌گوید.",
+        source: "برگرفته از حافظ‌نامه (بهاءالدین خرمشاهی) و تفسیر عرفانی بار امانت",
+        num: "۴۲",
+        title: "دوش دیدم که ملایک در میخانه زدند",
+        couplets: [
+          ["دوش دیدم که ملایک در میخانه زدند", "گل آدم بسرشتند و به پیمانه زدند"],
+          ["ساکنان حرم ستر و عفاف ملکوت", "با من راه‌نشین باده مستانه زدند"],
+          ["آسمان بار امانت نتوانست کشید", "قرعه کار به نام من دیوانه زدند"],
+          ["جنگ هفتاد و دو ملت همه را عذر بنه", "چون ندیدند حقیقت ره افسانه زدند"],
+          ["شکر ایزد که میان من و او صلح افتاد", "صوفیان رقص‌کنان ساغر شکرانه زدند"],
+          ["آتش آن نیست که از شعله او خندد شمع", "آتش آن است که در خرمن پروانه زدند"],
+          ["کس چو حافظ نگشاد از رخ اندیشه نقاب", "تا سر زلف سخن را به قلم شانه زدند"]
+        ],
+        interpretation: "بخت و اقبال با شما یار است و گشایشی معنوی و فکری در انتظارتان است. اگر اختلاف یا کدورتی با فردی عزیز داشته‌اید، نوید صلح و آشتی می‌دهد. حقیقت را با دل پاک جست‌وجو کنید و از مجادله‌های بی‌حاصل فاصله بگیرید."
+      },
+      {
+        id: 107,
+        tafsir: "حافظ در این غزل تقابل ظاهرپرسی و صدق درونی را با لحنی سنجیده بیان می‌کند و در بیت ششم با تعبیر «سیب زنخدان و چاه راه»، نسبت به فریب خوردن از ظواهر و شتاب‌زدگی هشدار می‌دهد.",
+        source: "برگرفته از شرح غزل‌های حافظ (حسینعلی هروی) پیرامون پرهیز از شتاب و ریا",
+        num: "۱۰۷",
+        title: "صلاح کار کجا و من خراب کجا",
+        couplets: [
+          ["صلاح کار کجا و من خراب کجا", "ببین تفاوت ره کز کجاست تا به کجا"],
+          ["دلم ز صومعه بگرفت و خرقه سالوس", "کجاست دیر مغان و شراب ناب کجا"],
+          ["چه نسبت است به رندی صلاح و تقوا را", "سماع وعظ کجا نغمه رباب کجا"],
+          ["ز روی دوست دل دشمنان چه دریابد", "چراغ مرده کجا شمع آفتاب کجا"],
+          ["چو کحل بینش ما خاک آستان شماست", "کجا رویم بفرما از این جناب کجا"],
+          ["مبین به سیب زنخدان که چاه در راه است", "کجا همی‌روی ای دل بدین شتاب کجا"],
+          ["بشد که یاد خوشش باد روزگار وصال", "خود آن کرشمه کجا رفت و آن عتاب کجا"],
+          ["قرار و خواب ز حافظ طمع مدار ای دوست", "قرار چیست صبوری کدام و خواب کجا"]
+        ],
+        interpretation: "در این روزها نباید شتاب‌زده عمل کنید، زیرا ممکن است ظواهر فریبنده شما را از اصل ماجرا دور سازند. قبل از هر قدم بزرگ، کمی مکث کنید و شرایط را با دقت و دوراندیشی بسنجید. صداقت و پرهیز از تظاهر بهترین سرمایه شماست."
+      },
+      {
+        id: 156,
+        tafsir: "این غزل به‌سبب تعبیر «مسیحانفس» و «وادی ایمن»، سراسر مژده رهایی و گشایش پس از دوره انتظار است و در ادبیات حافظ‌شناسی یکی از امیدبخش‌ترین غزل‌ها برای فال شمرده می‌شود.",
+        source: "برگرفته از حافظ‌نامه (بهاءالدین خرمشاهی) و تعبیر عرفانی مژده رهایی",
+        num: "۱۵۶",
+        title: "مژده ای دل که مسیحا نفسی می‌آید",
+        couplets: [
+          ["مژده ای دل که مسیحا نفسی می‌آید", "که ز انفاس خوشش بوی کسی می‌آید"],
+          ["از غم هجر مکن ناله و فریاد که دوش", "زده‌ام فالی و فریادرسی می‌آید"],
+          ["ز آتش وادی ایمن نه منم خرم و بس", "موسی آنجا به امید قبسی می‌آید"],
+          ["هیچ کس نیست که در کوی تواش کاری نیست", "هر کس آنجا به طریق هوسی می‌آید"],
+          ["کس ندانست که منزلگه معشوق کجاست", "این قدر هست که بانگ جرسی می‌آید"],
+          ["جرعه‌ای ده که به میخانه ارباب کرم", "هر حریفی ز پی ملتمسی می‌آید"],
+          ["دوست را گر سر پرسیدن بیمار غم است", "گو بران خوش که هنوزش نفسی می‌آید"]
+        ],
+        interpretation: "این فال بسیار نیکو و مژده‌بخش است! خبری خوش یا یاری دلسوز در راه است که گره از کارتان می‌گشاید. ناامیدی را به دل راه ندهید، زیرا روشنایی نزدیک است و تلاش‌ها و انتظارهایتان به‌زودی به ثمر می‌نشیند."
+      },
+      {
+        id: 199,
+        tafsir: "در این غزل حافظ از پایداری دل در مسیر عشق و بیزاری از نصیحت‌های خشک و دورویی سخن می‌گوید؛ او صفا و راستی را جوهر اصلی دوستی و ادب را آیین ماندگار خود می‌داند.",
+        source: "برگرفته از شرح غزل‌های حافظ (حسینعلی هروی) درباره یک‌دلی و راستی",
+        num: "۱۹۹",
+        title: "دلم جز مهر مهرویان طریقی بر نمی‌گیرد",
+        couplets: [
+          ["دلم جز مهر مهرویان طریقی بر نمی‌گیرد", "ز هر در می‌دهم پندش ولیکن در نمی‌گیرد"],
+          ["خدا را ای نصیحتگو حدیث ساغر و می گو", "که نقشی در خیال ما از این خوشتر نمی‌گیرد"],
+          ["بیا ای ساقی گلرخ بیاور باده رنگین", "که فکری در درون ما از این بهتر نمی‌گیرد"],
+          ["صراحی می‌کشم پنهان و مردم دفتر انگارند", "عجب گر آتش این زرق در دفتر نمی‌گیرد"],
+          ["من این دلق مرقع را بخواهم سوختن روزی", "که پیر میفروشانش به جامی بر نمی‌گیرد"],
+          ["از آن رو هست یاران را صفاها با می لعلش", "که غیر از راستی نقشی در آن جوهر نمی‌گیرد"],
+          ["سرت و پای می‌بوسم تو گر این بار بپذیری", "که جز راه ادب حافظ طریقی بر نمی‌گیرد"]
+        ],
+        interpretation: "دل شما مسیر خودش را با عشق و صداقت انتخاب کرده است. به ندای درونی‌تان که بر پایه راستی و محبت است اعتماد کنید. راستی و یک‌دلی، حتی اگر زمان ببرد، سرانجام نتیجه شیرین و ماندگاری به بار خواهد آورد."
+      },
+      {
+        id: 255,
+        tafsir: "این غزل مشهور با تلمیح به داستان حضرت یوسف و حضرت نوح بر این پیام استوار است که سختی‌های روزگار گذراست؛ توکل، صبوری و ناامید نشدن از غیب، سرانجام اندوه را به گشایش تبدیل می‌کند.",
+        source: "برگرفته از حافظ‌نامه (بهاءالدین خرمشاهی)؛ معروف به غزل امید و نوید گشایش",
+        num: "۲۵۵",
+        title: "یوسف گمگشته بازآید به کنعان غم مخور",
+        couplets: [
+          ["یوسف گمگشته بازآید به کنعان غم مخور", "کلبه احزان شود روزی گلستان غم مخور"],
+          ["ای دل غمدیده حالت به شود دل بد مکن", "وین سر شوریده بازآید به سامان غم مخور"],
+          ["گر بهار عمر باشد باز بر تخت چمن", "چتر گل در سر کشی ای مرغ خوشخوان غم مخور"],
+          ["دور گردون گر دو روزی بر مراد ما نرفت", "دایماً یکسان نباشد حال دوران غم مخور"],
+          ["هان مشو نومید چون واقف نه‌ای از سر غیب", "باشد اندر پرده بازی‌های پنهان غم مخور"],
+          ["ای دل ار سیل فنا بنیاد هستی برکند", "چون تو را نوح است کشتیبان ز طوفان غم مخور"],
+          ["در بیابان گر به شوق کعبه خواهی زد قدم", "سرزنش‌ها گر کند خار مغیلان غم مخور"],
+          ["حافظا در کنج فقر و خلوت شب‌های تار", "تا بود وردت دعا و درس قرآن غم مخور"]
+        ],
+        interpretation: "روزهای سخت و نگرانی‌ها پایدار نمی‌مانند. این غزل، پیام امید، آرامش و بازگشتِ روزهای خوش است. هرچه از دست رفته یا به تأخیر افتاده، با صبر و توکل به شکلی زیباتر باز خواهد گشت. تنها دست از تلاش و امید برندارید."
+      },
+      {
+        id: 282,
+        tafsir: "غزلی عرفانی درباره پیدایش عشق در روز ازل و برتری آتشِ محبتِ انسان بر عقل محاسبه‌گر است. حافظ تأکید می‌کند که رازهای بزرگ تنها در خلوتِ اهل دل گشوده می‌شوند و نباید در دسترس نامحرمان قرار گیرند.",
+        source: "برگرفته از حافظ‌نامه (بهاءالدین خرمشاهی) و شرح عرفانی تجلی عشق در ازل",
+        num: "۲۸۲",
+        title: "در ازل پرتو حسنت ز تجلی دم زد",
+        couplets: [
+          ["در ازل پرتو حسنت ز تجلی دم زد", "عشق پیدا شد و آتش به همه عالم زد"],
+          ["جلوه‌ای کرد رخت دید ملک عشق نداشت", "عین آتش شد از این غیرت و بر آدم زد"],
+          ["عقل می‌خواست کز آن شعله چراغ افروزد", "برق غیرت بدرخشید و جهان بر هم زد"],
+          ["مدعی خواست که آید به تماشاگه راز", "دست غیب آمد و بر سینه نامحرم زد"],
+          ["دیگران قرعه قسمت همه بر عیش زدند", "دل غمدیده ما بود که هم بر غم زد"],
+          ["جان علوی هوس چاه زنخدان تو داشت", "دست در حلقه آن زلف خم اندر خم زد"],
+          ["حافظ آن روز طربنامه عشق تو نوشت", "که قلم بر سر اسباب دل خرم زد"]
+        ],
+        interpretation: "نیت شما ریشه در انگیزه‌ای بلند و خالصانه دارد. ممکن است در این مسیر با دشواری یا بی‌مهری روبه‌رو شوید، اما ارزش معنوی و نتیجه عمیق آن بیش از آنچه تصور می‌کنید خواهد بود. اسرار و برنامه‌های مهمتان را نزد هر کسی بازگو نکنید."
+      },
+      {
+        id: 353,
+        tafsir: "محور این غزل اخلاق دوستی، بزرگواری و غنیمت شمردن فرصت همراهی است. حافظ در بیت مشهور «غلام همت آنم...»، آزادگی از تعلقات را بالاترین ارزش انسانی معرفی می‌کند.",
+        source: "برگرفته از شرح غزل‌های حافظ (حسینعلی هروی) با محوریت مدارا و دوستی",
+        num: "۳۵۳",
+        title: "درخت دوستی بنشان که کام دل به بار آرد",
+        couplets: [
+          ["درخت دوستی بنشان که کام دل به بار آرد", "نهال دشمنی برکن که رنج بی‌شمار آرد"],
+          ["چو مهمان خراباتی به عزت باش با رندان", "که درد سر کشی جانا گرت مستی خمار آرد"],
+          ["شب صحبت غنیمت دان که بعد از روزگار ما", "بسی گردش کند گردون بسی لیل و نهار آرد"],
+          ["عماری‌دار لیلی را که مهد ماه در حکم است", "خدایا در دل اندازش که بر مجنون گذار آرد"],
+          ["به امید تو ام امشب در این ویرانه می‌باشم", "دلم را شاد کن ای دوست کین غم اعتبار آرد"],
+          ["غلام همت آنم که زیر چرخ کبود", "ز هر چه رنگ تعلق پذیرد آزاد است"],
+          ["بده ساقی می باقی که در جنت نخواهی یافت", "چو حافظ همدمی دلسوز و یاری مهربان یارد"]
+        ],
+        interpretation: "کلید موفقیت شما در این نیت، مهربانی، حفظ دوستی‌ها و پرهیز از کینه است. اگر دلخوری قدیمی وجود دارد، با بزرگواری از آن بگذرید. فرصت با هم بودن و همراهی با عزیزان را غنیمت بشمارید که ثمره آن آرامش و کامروایی است."
+      },
+      {
+        id: 411,
+        tafsir: "حافظ با لحنی منصفانه زاهد را از عیب‌جویی و قضاوت درباره دیگران باز می‌دارد و با تکیه بر اصل «هر کسی آن درود عاقبت کار که کشت»، امید به بخشایش و پرهیز از خودبینی را یادآور می‌شود.",
+        source: "برگرفته از حافظ‌نامه (بهاءالدین خرمشاهی) درباره نقد قضاوت و امید به بخشایش",
+        num: "۴۱۱",
+        title: "عیب رندان مکن ای زاهد پاکیزه‌سرشت",
+        couplets: [
+          ["عیب رندان مکن ای زاهد پاکیزه‌سرشت", "که گناه دگران بر تو نخواهند نوشت"],
+          ["من اگر نیکم و گر بد تو برو خود را باش", "هر کسی آن درود عاقبت کار که کشت"],
+          ["همه کس طالب یارند چه هشیار و چه مست", "همه جا خانه عشق است چه مسجد چه کنشت"],
+          ["سر تسلیم من و خشت در میکده‌ها", "مدعی گر نکند فهم سخن گو سر و خشت"],
+          ["ناامیدم مکن از سابقه لطف ازل", "تو پس پرده چه دانی که که خوب است و که زشت"],
+          ["نه من از پرده تقوا به درافتادم و بس", "پدرم نیز بهشت ابد از دست بهشت"],
+          ["حافظا روز اجل گر به کف آری جامی", "یک سر از کوی خرابات برندت به بهشت"]
+        ],
+        interpretation: "از قضاوت درباره دیگران بپرهیزید و تمام تمرکز خود را روی بهبود کار و مسیر خودتان بگذارید. هر تصمیمی که امروز می‌گیرید، ثمره آن را فردا خواهید چید؛ پس با نیت خیر و دلی روشن قدم بردارید و هیچ‌گاه از رحمت و گشایش ناامید نشوید."
+      },
+      {
+        id: 466,
+        tafsir: "این غزل از پیام‌آوری خوش‌خبر و همراهی بخت کارساز یاد می‌کند؛ حافظ با نگاهی توکل‌آمیز همه گردش‌های روزگار را در اختیار اراده معشوق می‌بیند و از وفاداری و انتظار شیرین سخن می‌گوید.",
+        source: "برگرفته از شرح غزل‌های حافظ (حسینعلی هروی) درباره پیام امیدبخش وصال",
+        num: "۴۶۶",
+        title: "آن پیک نامور که رسید از دیار دوست",
+        couplets: [
+          ["آن پیک نامور که رسید از دیار دوست", "آورد حرز جان ز خط مشکبار دوست"],
+          ["خوش می‌دهد نشان جلال و جمال یار", "خوش می‌کند حکایت عز و وقار دوست"],
+          ["دل دادمش به مژده و خجلت همی‌برم", "زین نقد قلب خویش که کردم نثار دوست"],
+          ["شکر خدا که از مدد بخت کارساز", "بر حسب آرزوست همه کار و بار دوست"],
+          ["سیر سپهر و دور قمر را چه اختیار", "در گردشند بر حسب اختیار دوست"],
+          ["گر باد فتنه هر دو جهان را به هم زند", "ما و چراغ چشم و ره انتظار دوست"],
+          ["حافظ اگر نه مصلحت خویش می‌طلبید", "کی می‌توان گذشت ز گرد و غبار دوست"]
+        ],
+        interpretation: "خبری بسیار دلگرم‌کننده از دوری یا از فردی که انتظارش را می‌کشیدید به شما می‌رسد. اوضاع بر وفق مرادتان پیش می‌رود و بخت کارساز یار شماست. شکرگزار باشید و با اطمینان خاطر به استقبال اتفاقات خوب پیشِ رو بروید."
+      }
+    ];
+
+    const STORAGE_KEY = "fal_hafez_bookmarks_v1";
+    let bookmarks = [];
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) bookmarks = JSON.parse(saved);
+      if (!Array.isArray(bookmarks)) bookmarks = [];
+    } catch (e) {
+      bookmarks = [];
+    }
+
+    let currentGhazal = GHAZALS[0];
+    let lastViewBeforePoem = "home";
+    let listMode = "all"; // "all" | "bookmarks"
+    let poemFontSize = 1.16;
+
+    const el = (id) => document.getElementById(id);
+
+    function toPersianDigits(num) {
+      return String(num).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
+
+    function showToast(msg) {
+      const toast = el("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function switchView(viewId) {
+      ["view-home", "view-poem", "view-list"].forEach((id) => {
+        el(id).classList.toggle("active", id === viewId);
+      });
+    }
+
+    function saveBookmarks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarks));
+      } catch (e) {}
+      el("bookmark-count-label").textContent = "نشان‌شده‌ها (" + toPersianDigits(bookmarks.length) + ")";
+    }
+
+    function updateBookmarkButton() {
+      const btn = el("btn-toggle-bookmark");
+      const isMarked = bookmarks.includes(currentGhazal.id);
+      btn.classList.toggle("bookmarked", isMarked);
+      btn.textContent = isMarked ? "★ نشان‌شده" : "☆ نشان کردن";
+    }
+
+    function renderPoem(ghazal) {
+      currentGhazal = ghazal;
+      el("poem-topbar-title").textContent = "فال شما";
+      el("poem-number").textContent = "✦ دیوان حافظ ✦";
+      el("poem-matla-title").textContent = ghazal.title;
+      el("poem-interpretation").textContent = ghazal.interpretation;
+      el("poem-commentary-text").textContent = ghazal.tafsir || "";
+      el("poem-commentary-meta").textContent =
+        "شماره غزل در نسخه قزوینی–غنی: " + ghazal.num + " · " + (ghazal.source || "برگرفته از شرح‌های معتبر حافظ");
+
+      const container = el("poem-couplets");
+      container.innerHTML = "";
+      ghazal.couplets.forEach(([m1, m2]) => {
+        const div = document.createElement("div");
+        div.className = "couplet";
+        const p1 = document.createElement("p");
+        p1.className = "hemistich first";
+        p1.textContent = m1;
+        const p2 = document.createElement("p");
+        p2.className = "hemistich second";
+        p2.textContent = m2;
+        div.appendChild(p1);
+        div.appendChild(p2);
+        container.appendChild(div);
+      });
+
+      document.documentElement.style.setProperty("--poem-size", poemFontSize.toFixed(2) + "rem");
+      updateBookmarkButton();
+      el("poem-scroll").scrollTop = 0;
+    }
+
+    let ALL_GHAZALS = GHAZALS.slice();
+    function loadGhazalsFromAsset() {
+      fetch("ghazals.json")
+        .then((r) => r.json())
+        .then((data) => {
+          if (Array.isArray(data) && data.length > 0) {
+            ALL_GHAZALS = data;
+            randomBag = [];
+            if (el("view-list").classList.contains("active")) renderList();
+          }
+        })
+        .catch(() => {});
+    }
+    let randomBag = [];
+    function secureRandomInt(max) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    function pickRandomGhazal(excludeId) {
+      if (randomBag.length === 0) {
+        randomBag = ALL_GHAZALS.map((g) => g.id);
+        for (let i = randomBag.length - 1; i > 0; i--) {
+          const j = secureRandomInt(i + 1);
+          const tmp = randomBag[i];
+          randomBag[i] = randomBag[j];
+          randomBag[j] = tmp;
+        }
+        if (randomBag.length > 1 && randomBag[randomBag.length - 1] === excludeId) {
+          const swap = randomBag[0];
+          randomBag[0] = randomBag[randomBag.length - 1];
+          randomBag[randomBag.length - 1] = swap;
+        }
+      }
+      const nextId = randomBag.pop();
+      return ALL_GHAZALS.find((g) => g.id === nextId) || ALL_GHAZALS[0];
+    }
+
+    function takeFalWithRitual() {
+      const overlay = el("ritual-overlay");
+      overlay.classList.add("open");
+      setTimeout(() => {
+        const selected = pickRandomGhazal(currentGhazal ? currentGhazal.id : null);
+        renderPoem(selected);
+        overlay.classList.remove("open");
+        lastViewBeforePoem = "home";
+        switchView("view-poem");
+      }, 950);
+    }
+
+    function renderList() {
+      const listEl = el("ghazal-list");
+      const query = el("search-input").value.trim();
+      let items = listMode === "bookmarks"
+        ? ALL_GHAZALS.filter((g) => bookmarks.includes(g.id))
+        : ALL_GHAZALS;
+
+      el("list-title").textContent = listMode === "bookmarks" ? "غزل‌های نشان‌شده" : "فهرست غزل‌ها";
+      el("search-wrap").style.display = listMode === "bookmarks" ? "none" : "block";
+
+      if (listMode === "all" && query) {
+        const q = query.replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+        items = items.filter((g) => {
+          const allText = g.title + " " + g.couplets.flat().join(" ");
+          return String(g.id).includes(q) || g.num.includes(query) || allText.includes(query);
+        });
+      }
+
+      el("list-count").textContent = toPersianDigits(items.length) + " غزل";
+      listEl.innerHTML = "";
+
+      if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = listMode === "bookmarks"
+          ? "هنوز غزلی را نشان نکرده‌اید. در صفحه هر فال، دکمه «نشان کردن» را لمس کنید."
+          : "غزلی با این عبارت پیدا نشد.";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      items.forEach((g) => {
+        const row = document.createElement("div");
+        row.className = "ghazal-item-row";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ghazal-item";
+        btn.innerHTML = `
+          <div class="item-num">${g.num}</div>
+          <div class="item-body">
+            <div class="item-matla">${g.title}</div>
+            <div class="item-meta">غزل ${g.num} · ${toPersianDigits(g.couplets.length)} بیت${bookmarks.includes(g.id) ? " · ★ نشان‌شده" : ""}</div>
+          </div>
+          <span style="color: rgba(242,213,126,0.75); font-size: 0.9rem;">‹</span>
+        `;
+        btn.addEventListener("click", () => {
+          lastViewBeforePoem = "list";
+          renderPoem(g);
+          switchView("view-poem");
+        });
+        row.appendChild(btn);
+
+        if (listMode === "bookmarks") {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "remove-bookmark-btn";
+          delBtn.title = "حذف از نشان‌شده‌ها";
+          delBtn.textContent = "حذف";
+          delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            bookmarks = bookmarks.filter((id) => id !== g.id);
+            saveBookmarks();
+    loadGhazalsFromAsset();
+            if (currentGhazal && currentGhazal.id === g.id) {
+              updateBookmarkButton();
+            }
+            renderList();
+            showToast("غزل " + g.num + " از نشان‌شده‌ها حذف شد");
+          });
+          row.appendChild(delBtn);
+        }
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function copyCurrentPoem() {
+      const lines = [
+        "فال حافظ",
+        "",
+        ...currentGhazal.couplets.map(([a, b]) => a + "\n" + b),
+        "",
+        "جواب و تعبیر فال:",
+        currentGhazal.interpretation,
+        "",
+        "توضیحات و تفسیر کوتاه (شماره غزل " + currentGhazal.num + " — نسخه قزوینی–غنی):",
+        currentGhazal.tafsir || "",
+        currentGhazal.source || ""
+      ].join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lines).then(() => {
+          showToast("متن غزل و تعبیر کپی شد");
+        }).catch(() => fallbackCopy(lines));
+      } else {
+        fallbackCopy(lines);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("متن غزل و تعبیر کپی شد");
+      } catch (e) {
+        showToast("کپی انجام نشد");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Event bindings
+    el("btn-take-fal").addEventListener("click", takeFalWithRitual);
+    el("btn-new-fal").addEventListener("click", takeFalWithRitual);
+
+    el("btn-poem-back").addEventListener("click", () => {
+      if (lastViewBeforePoem === "list") {
+        renderList();
+        switchView("view-list");
+      } else {
+        switchView("view-home");
+      }
+    });
+
+    el("btn-open-list").addEventListener("click", () => {
+      listMode = "all";
+      el("search-input").value = "";
+      renderList();
+      switchView("view-list");
+    });
+
+    el("btn-open-bookmarks").addEventListener("click", () => {
+      listMode = "bookmarks";
+      renderList();
+      switchView("view-list");
+    });
+
+    el("btn-list-back").addEventListener("click", () => switchView("view-home"));
+    el("search-input").addEventListener("input", renderList);
+
+    el("btn-toggle-bookmark").addEventListener("click", () => {
+      const idx = bookmarks.indexOf(currentGhazal.id);
+      if (idx === -1) {
+        bookmarks.push(currentGhazal.id);
+        showToast("به نشان‌شده‌ها اضافه شد");
+      } else {
+        bookmarks.splice(idx, 1);
+        showToast("از نشان‌شده‌ها حذف شد");
+      }
+      saveBookmarks();
+      updateBookmarkButton();
+    });
+
+    el("btn-copy-poem").addEventListener("click", copyCurrentPoem);
+
+    el("btn-font-inc").addEventListener("click", () => {
+      poemFontSize = Math.min(1.52, poemFontSize + 0.08);
+      document.documentElement.style.setProperty("--poem-size", poemFontSize.toFixed(2) + "rem");
+    });
+
+    el("btn-font-dec").addEventListener("click", () => {
+      poemFontSize = Math.max(0.96, poemFontSize - 0.08);
+      document.documentElement.style.setProperty("--poem-size", poemFontSize.toFixed(2) + "rem");
+    });
+
+    el("btn-open-about").addEventListener("click", () => el("about-modal").classList.add("open"));
+    el("btn-close-about").addEventListener("click", () => el("about-modal").classList.remove("open"));
+    el("about-modal").addEventListener("click", (e) => {
+      if (e.target === el("about-modal")) el("about-modal").classList.remove("open");
+    });
+
+    const APP_VERSION = "V1.3";
+
+    // Init
+    if (el("app-version-badge")) {
+      el("app-version-badge").textContent = "نسخه " + APP_VERSION;
+    }
+    saveBookmarks();
+    window.__handleAndroidBack = function() {
+      if (el("about-modal").classList.contains("open")) {
+        el("about-modal").classList.remove("open");
+        return true;
+      }
+      if (el("ritual-overlay").classList.contains("open")) {
+        return true;
+      }
+      if (el("view-poem").classList.contains("active")) {
+        el("btn-poem-back").click();
+        return true;
+      }
+      if (el("view-list").classList.contains("active")) {
+        el("btn-list-back").click();
+        return true;
+      }
+      return false;
+    };
+  </script>
+</body>
+</html>
