@@ -6,7 +6,7 @@
   <title>فال حافظ — پیش‌نمایش برنامه اندروید</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --lapis-deep: #091529;
@@ -543,13 +543,122 @@
     }
 
     .poem-actions {
-      padding: 10px 14px 16px;
+      padding: 10px 12px 15px;
       background: rgba(251, 245, 230, 0.96);
       border-top: 1px solid rgba(156, 122, 29, 0.25);
       display: grid;
-      grid-template-columns: 1.35fr 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1.25fr 1fr 0.9fr 1.05fr;
+      gap: 6px;
       flex-shrink: 0;
+    }
+
+    .share-modal-card {
+      width: 100%;
+      max-height: 92%;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fffcf2 0%, #f5ead1 100%);
+      color: var(--ink);
+      border: 1.5px solid var(--gold);
+      border-radius: 22px;
+      padding: 16px 14px 14px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .share-modal-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .share-modal-header h3 {
+      font-family: var(--font-poem);
+      font-size: 1.22rem;
+      color: var(--lapis);
+      margin: 0;
+    }
+
+    .share-theme-pill {
+      font-size: 0.72rem;
+      color: #0e5a54;
+      background: rgba(29, 138, 129, 0.12);
+      border: 1px solid rgba(29, 138, 129, 0.3);
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .share-canvas-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: rgba(16, 36, 71, 0.06);
+      border: 1px solid rgba(156, 122, 29, 0.3);
+      border-radius: 14px;
+      padding: 8px;
+    }
+
+    #share-canvas {
+      width: 100%;
+      max-width: 265px;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(16, 36, 71, 0.22);
+      background: #fffdf5;
+      display: block;
+    }
+
+    .share-btn-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .share-btn-full {
+      width: 100%;
+    }
+
+    .share-action-btn {
+      border: 1px solid rgba(16, 36, 71, 0.22);
+      background: #fffdf7;
+      color: var(--lapis);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .share-action-btn:hover {
+      background: #f3e8cf;
+    }
+
+    .share-action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .share-action-btn.primary {
+      background: linear-gradient(135deg, #102447 0%, #1c4178 100%);
+      color: var(--gold-bright);
+      border-color: var(--gold);
+    }
+
+    .share-source-link {
+      color: #0e5a54;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     .action-btn {
@@ -1030,9 +1139,10 @@
           </div>
 
           <footer class="poem-actions">
-            <button id="btn-new-fal" class="action-btn primary" type="button">↻ فال دوباره</button>
-            <button id="btn-toggle-bookmark" class="action-btn" type="button">☆ نشان کردن</button>
-            <button id="btn-copy-poem" class="action-btn" type="button">⧉ کپی غزل</button>
+            <button id="btn-new-fal" class="action-btn primary" type="button">↻ فال جدید</button>
+            <button id="btn-toggle-bookmark" class="action-btn" type="button">☆ نشان</button>
+            <button id="btn-copy-poem" class="action-btn" type="button">⧉ کپی</button>
+            <button id="btn-share-image" class="action-btn" type="button">🖼 تصویر</button>
           </footer>
         </div>
 
@@ -1070,9 +1180,28 @@
             </p>
             <div class="about-credit">
               <span class="about-author">ساخته‌شده توسط احسان ابوالحسنی</span>
-              <span class="about-version" id="app-version-badge">نسخه V1.3</span>
+              <span class="about-version" id="app-version-badge">نسخه V1.6</span>
             </div>
             <button id="btn-close-about" class="modal-close" type="button">بسیار عالی</button>
+          </div>
+        </div>
+
+
+        <!-- ========== SHARE A4 IMAGE MODAL ========== -->
+        <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-title">
+          <div class="share-modal-card">
+            <div class="share-modal-header">
+              <h3 id="share-title" style="font-size:1.1rem;">کارت تذهیب A4</h3>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button id="btn-next-frame" class="share-theme-pill" style="cursor:pointer; font-family:var(--font-ui);" type="button">🎨 طرح بعدی</button>
+                <button id="btn-close-share" class="icon-btn" style="height:28px; min-width:28px; padding:0; background:#efe3c6; color:#241d15; border-color:rgba(156,122,29,0.4);" type="button" title="بستن">×</button>
+              </div>
+            </div>
+            <span id="share-theme-name" style="font-size:0.72rem; color:#5c4f3d; margin-top:-4px;">طرح لاجوردی و فیروزه‌ای</span>
+            <div class="share-canvas-wrap">
+              <canvas id="share-canvas" width="1240" height="1754" aria-label="پیش‌نمایش کارت A4 غزل حافظ"></canvas>
+            </div>
+            <button id="btn-download-a4" class="share-action-btn primary share-btn-full" style="padding:11px 14px; font-size:0.86rem;" type="button">⬇ ذخیره در گالری / دانلود تصویر</button>
           </div>
         </div>
 
@@ -1337,7 +1466,7 @@
       const btn = el("btn-toggle-bookmark");
       const isMarked = bookmarks.includes(currentGhazal.id);
       btn.classList.toggle("bookmarked", isMarked);
-      btn.textContent = isMarked ? "★ نشان‌شده" : "☆ نشان کردن";
+      btn.textContent = isMarked ? "★ نشان‌شده" : "☆ نشان";
     }
 
     function renderPoem(ghazal) {
@@ -1347,8 +1476,19 @@
       el("poem-matla-title").textContent = ghazal.title;
       el("poem-interpretation").textContent = ghazal.interpretation;
       el("poem-commentary-text").textContent = ghazal.tafsir || "";
-      el("poem-commentary-meta").textContent =
-        "شماره غزل در نسخه قزوینی–غنی: " + ghazal.num + " · " + (ghazal.source || "برگرفته از شرح‌های معتبر حافظ");
+      const metaEl = el("poem-commentary-meta");
+      metaEl.innerHTML = "";
+      const txt1 = document.createTextNode(
+        "شماره غزل در نسخه قزوینی–غنی: " + ghazal.num + " · " + (ghazal.source || "بازنویسی از مضمون شرح‌های معتبر حافظ") + " · منبع متن اشعار: "
+      );
+      const link = document.createElement("a");
+      link.href = "https://ganjoor.net/hafez/ghazal/sh" + ghazal.id;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "share-source-link";
+      link.textContent = "گنجور (ganjoor.net)";
+      metaEl.appendChild(txt1);
+      metaEl.appendChild(link);
 
       const container = el("poem-couplets");
       container.innerHTML = "";
@@ -1513,7 +1653,7 @@
         "",
         "توضیحات و تفسیر کوتاه (شماره غزل " + currentGhazal.num + " — نسخه قزوینی–غنی):",
         currentGhazal.tafsir || "",
-        currentGhazal.source || ""
+        (currentGhazal.source || "") + "\nمنبع متن اصیل اشعار: گنجور — https://ganjoor.net/hafez/ghazal/sh" + currentGhazal.id
       ].join("\n");
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1602,14 +1742,267 @@
       if (e.target === el("about-modal")) el("about-modal").classList.remove("open");
     });
 
-    const APP_VERSION = "V1.3";
+    const APP_VERSION = "V1.6";
 
     // Init
     if (el("app-version-badge")) {
       el("app-version-badge").textContent = "نسخه " + APP_VERSION;
     }
     saveBookmarks();
+
+    // ================= A4 TAZHIB SHARE IMAGE GENERATOR =================
+    const TAZHIB_FRAMES = [
+      {
+        name: "تذهیب لاجوردی و فیروزه‌ای",
+        src: "frame_lapis.jpg",
+        primary: "#10325e",
+        accent: "#b58b22",
+        ink: "#16202e",
+        secondInk: "#2c394b",
+        safeTop: 315,
+        safeBot: 1455,
+        safeSide: 225
+      },
+      {
+        name: "تذهیب صفوی عقیق و زمرد",
+        src: "frame_safavid.jpg",
+        primary: "#7a232b",
+        accent: "#b58823",
+        ink: "#261414",
+        secondInk: "#432828",
+        safeTop: 350,
+        safeBot: 1425,
+        safeSide: 235
+      },
+      {
+        name: "تذهیب گل‌ومرغ شیراز",
+        src: "frame_shiraz.jpg",
+        primary: "#2e5c52",
+        accent: "#b88a2e",
+        ink: "#1b2824",
+        secondInk: "#354741",
+        safeTop: 320,
+        safeBot: 1445,
+        safeSide: 230
+      }
+    ];
+
+    const loadedFrameImages = {};
+    let lastThemeIdx = -1;
+    let currentThemeIdx = 0;
+
+    function getFrameImage(idx) {
+      const frame = TAZHIB_FRAMES[idx] || TAZHIB_FRAMES[0];
+      if (loadedFrameImages[idx]) return Promise.resolve(loadedFrameImages[idx]);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedFrameImages[idx] = img;
+          resolve(img);
+        };
+        img.onerror = () => resolve(null);
+        img.src = frame.src;
+      });
+    }
+
+    function pickNextThemeIndex() {
+      let idx = secureRandomInt(TAZHIB_FRAMES.length);
+      if (TAZHIB_FRAMES.length > 1 && idx === lastThemeIdx) {
+        idx = (idx + 1) % TAZHIB_FRAMES.length;
+      }
+      lastThemeIdx = idx;
+      currentThemeIdx = idx;
+      return idx;
+    }
+
+    async function renderShareA4Canvas(ghazal, themeIdx) {
+      const canvas = el("share-canvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;  // 1240 (A4 portrait ratio 210:297)
+      const H = canvas.height; // 1754
+      const theme = TAZHIB_FRAMES[themeIdx] || TAZHIB_FRAMES[0];
+
+      el("share-theme-name").textContent = theme.name;
+      ctx.fillStyle = "#fbf5e6";
+      ctx.fillRect(0, 0, W, H);
+
+      const bgImg = await getFrameImage(themeIdx);
+      if (bgImg) {
+        // Fill full A4 canvas preserving full border around all four edges
+        ctx.drawImage(bgImg, 0, 0, W, H);
+      }
+
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      // Clean calligraphic header inside the blank ivory center
+      ctx.fillStyle = theme.primary;
+      ctx.font = '700 38px "Noto Nastaliq Urdu", "Amiri", "Vazirmatn", serif';
+      ctx.fillText("✦ دیوان حافظ ✦", W / 2, theme.safeTop - 48);
+
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(theme.safeSide + 120, theme.safeTop - 6);
+      ctx.lineTo(W - theme.safeSide - 120, theme.safeTop - 6);
+      ctx.stroke();
+
+      // Couplets laid out side-by-side (مصراع اول right, مصراع دوم left)
+      const couplets = ghazal.couplets || [];
+      const bodyTop = theme.safeTop + 34;
+      const bodyBottom = theme.safeBot - 40;
+      const availH = bodyBottom - bodyTop;
+      const count = Math.max(1, couplets.length);
+      const rowStep = Math.min(126, availH / count);
+
+      const centerGap = 34;
+      const colMaxW = (W - theme.safeSide * 2 - centerGap) / 2;
+
+      let fontSize = Math.min(28, Math.max(17, Math.floor(rowStep * 0.25)));
+      const fitsAll = (fs) => {
+        ctx.font = '400 ' + fs + 'px "Noto Nastaliq Urdu", "Amiri", "Vazirmatn", serif';
+        return couplets.every(([m1, m2]) =>
+          ctx.measureText(m1).width <= colMaxW &&
+          ctx.measureText(m2).width <= colMaxW
+        );
+      };
+      while (fontSize > 15 && !fitsAll(fontSize)) {
+        fontSize -= 1;
+      }
+
+      const startY = bodyTop + (availH - (count - 1) * rowStep) / 2;
+
+      couplets.forEach(([m1, m2], idx) => {
+        const y = startY + idx * rowStep;
+
+        // Delicate gold diamond dot between the two paired hemistichs
+        ctx.fillStyle = theme.accent;
+        ctx.beginPath();
+        ctx.arc(W / 2, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // First hemistich (RIGHT side)
+        ctx.textAlign = "right";
+        ctx.fillStyle = theme.ink;
+        ctx.font = '400 ' + fontSize + 'px "Noto Nastaliq Urdu", "Amiri", "Vazirmatn", serif';
+        ctx.fillText(m1, W - theme.safeSide, y, colMaxW);
+
+        // Second hemistich (LEFT side)
+        ctx.textAlign = "left";
+        ctx.fillStyle = theme.secondInk;
+        ctx.fillText(m2, theme.safeSide, y, colMaxW);
+
+        // Subtle separator line between couplets
+        if (idx < count - 1) {
+          ctx.strokeStyle = "rgba(181, 139, 34, 0.22)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(theme.safeSide + 40, y + rowStep / 2);
+          ctx.lineTo(W - theme.safeSide - 40, y + rowStep / 2);
+          ctx.stroke();
+        }
+      });
+
+      // Subtle footer inside the safe ivory margin
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(theme.safeSide + 110, theme.safeBot - 4);
+      ctx.lineTo(W - theme.safeSide - 110, theme.safeBot - 4);
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = theme.primary;
+      ctx.font = '600 22px "Vazirmatn", sans-serif';
+      ctx.fillText("فال حافظ · غزل شماره " + ghazal.num + " · منبع: گنجور (ganjoor.net)", W / 2, theme.safeBot + 32);
+
+      ctx.fillStyle = theme.secondInk;
+      ctx.font = '400 20px "Vazirmatn", sans-serif';
+      ctx.fillText("ساخته‌شده توسط احسان ابوالحسنی · نسخه " + APP_VERSION, W / 2, theme.safeBot + 66);
+    }
+
+    function openShareModal() {
+      pickNextThemeIndex();
+      el("share-modal").classList.add("open");
+      if (document.fonts && document.fonts.load) {
+        Promise.allSettled([
+          document.fonts.load('400 24px "Noto Nastaliq Urdu"'),
+          document.fonts.load('700 38px "Noto Nastaliq Urdu"')
+        ]).then(() => renderShareA4Canvas(currentGhazal, currentThemeIdx));
+      } else if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderShareA4Canvas(currentGhazal, currentThemeIdx));
+      }
+      renderShareA4Canvas(currentGhazal, currentThemeIdx);
+    }
+
+    function saveOrDownloadA4() {
+      const canvas = el("share-canvas");
+      const filename = "fal-hafez-ghazal-" + currentGhazal.id + "-a4.png";
+      let dataUrl = "";
+      try {
+        dataUrl = canvas.toDataURL("image/png");
+      } catch (e) {
+        showToast("خطا در آماده‌سازی تصویر");
+        return;
+      }
+
+      // 1. Native Android Gallery bridge (used inside the Android APK!)
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveImageToGallery === "function") {
+        const res = window.AndroidBridge.saveImageToGallery(dataUrl, filename);
+        showToast(res === "ok" ? "تصویر A4 در گالری ذخیره شد" : "خطا در ذخیره گالری");
+        return;
+      }
+
+      // 2. Browser / Desktop download via Blob URL (reliable for large PNGs)
+      if (canvas.toBlob) {
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            triggerDataUrlDownload(dataUrl, filename);
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.rel = "noopener";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast("فایل تصویر A4 آماده و دانلود شد");
+        }, "image/png");
+      } else {
+        triggerDataUrlDownload(dataUrl, filename);
+      }
+    }
+
+    function triggerDataUrlDownload(dataUrl, filename) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("فایل تصویر A4 دانلود شد");
+    }
+
+    el("btn-share-image").addEventListener("click", openShareModal);
+    el("btn-next-frame").addEventListener("click", () => {
+      pickNextThemeIndex();
+      renderShareA4Canvas(currentGhazal, currentThemeIdx);
+    });
+    el("btn-download-a4").addEventListener("click", saveOrDownloadA4);
+    el("btn-close-share").addEventListener("click", () => el("share-modal").classList.remove("open"));
+    el("share-modal").addEventListener("click", (e) => {
+      if (e.target === el("share-modal")) el("share-modal").classList.remove("open");
+    });
+
     window.__handleAndroidBack = function() {
+      if (el("share-modal") && el("share-modal").classList.contains("open")) {
+        el("share-modal").classList.remove("open");
+        return true;
+      }
       if (el("about-modal").classList.contains("open")) {
         el("about-modal").classList.remove("open");
         return true;

@@ -14,12 +14,11 @@ def to_fa(n):
     return str(n).translate(FA_DIGITS)
 
 def fetch_json(url, timeout=15):
-    req = urllib.request.Request(url, headers={"User-Agent": "FalHafezBuilder/1.3"})
+    req = urllib.request.Request(url, headers={"User-Agent": "FalHafezBuilder/1.6"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 def extract_couplets(poem_obj):
-    # Support official Ganjoor `verses` list format
     verses = poem_obj.get("verses") or poem_obj.get("v") or []
     texts = []
     if isinstance(verses, list):
@@ -76,7 +75,6 @@ def main():
 
     def load_one(idx, entry):
         num = extract_ghazal_number(entry, idx)
-        # Strict Hafez ghazal path only (no other poets or forms)
         slug = str(entry.get("fullUrl") or entry.get("url") or f"/hafez/ghazal/sh{num}")
         if "/hafez/ghazal/" not in slug:
             return None
@@ -105,7 +103,7 @@ def main():
             "title": couplets[0][0],
             "couplets": couplets,
             "interpretation": "در این فال، حافظ شما را به آرامش، صداقت با دل خود و پرهیز از شتاب‌زدگی فرا می‌خواند. با امید و توکل گام بردارید و نشانه‌های مثبت پیشِ رو را به فال نیک بگیرید.",
-            "tafsir": f"این غزل از مجموعه اصیل غزلیات دیوان حافظ (تصحیح قزوینی–غنی) است. مطالعه ابیات آن همراه با تأمل در مطلع و مقطع غزل، کلید دریافت پیام اصلی آن خواهد بود.",
+            "tafsir": "این غزل از مجموعه اصیل غزلیات دیوان حافظ (تصحیح قزوینی–غنی) است. مطالعه ابیات آن همراه با تأمل در مطلع و مقطع غزل، کلید دریافت پیام اصلی آن خواهد بود.",
             "source": "متن اصیل از آرشیو رسمی گنجور (دیوان حافظ، تصحیح قزوینی–غنی)",
         }
 
