@@ -14,7 +14,7 @@ def to_fa(n):
     return str(n).translate(FA_DIGITS)
 
 def fetch_json(url, timeout=15):
-    req = urllib.request.Request(url, headers={"User-Agent": "FalHafezBuilder/1.6"})
+    req = urllib.request.Request(url, headers={"User-Agent": "FalHafezBuilder/1.7"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
